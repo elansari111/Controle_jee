@@ -40,11 +40,7 @@
             <button type="submit">Se connecter</button>
         </form>
 
-        <div class="demo">
-            <strong>Comptes de test :</strong><br/>
-            Alice Martin : <code>alice@mediatheque.fr</code> / <code>1234</code><br/>
-            Bob Dupont : <code>bob@mediatheque.fr</code> / <code>1234</code>
-        </div>
+
 
         <div class="nav">
             <a href="${pageContext.request.contextPath}/dvd">Retour au catalogue</a>
