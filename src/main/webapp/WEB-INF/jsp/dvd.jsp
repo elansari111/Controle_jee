@@ -7,14 +7,19 @@
     <title>Médiathèque — Catalogue des DVD</title>
     <style>
         body { font-family: Arial, sans-serif; margin: 2rem auto; max-width: 960px; color: #1f2937; background: #f9fafb; }
-        h1 { color: #1e3a5f; margin-bottom: 0.5rem; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        h1 { color: #1e3a5f; margin: 0; }
+        .nav { display: flex; gap: 0.75rem; align-items: center; }
         .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.5rem; margin-top: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
         form.search { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
         select, button, a.btn { padding: 0.5rem 0.9rem; border-radius: 6px; font-size: 0.95rem; }
         select { border: 1px solid #d1d5db; background: #fff; }
         button { background: #1e3a5f; color: #fff; border: none; cursor: pointer; }
         button:hover { background: #152c49; }
+        button.btn-borrow { background: #0f766e; }
+        button.btn-borrow:hover { background: #115e59; }
         a.btn { text-decoration: none; background: #e5e7eb; color: #1f2937; }
+        a.btn-primary { background: #1e3a5f; color: #fff; }
         table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
         th, td { padding: 0.75rem; border-bottom: 1px solid #e5e7eb; text-align: left; }
         th { background: #f3f4f6; color: #374151; }
@@ -25,7 +30,21 @@
     </style>
 </head>
 <body>
-    <h1>Médiathèque — Catalogue des DVD</h1>
+    <div class="topbar">
+        <h1>Médiathèque — Catalogue des DVD</h1>
+        <div class="nav">
+            <c:choose>
+                <c:when test="${not empty sessionScope.abonne}">
+                    <span>Connecté : <strong><c:out value="${sessionScope.abonne.nom}"/></strong></span>
+                    <a class="btn btn-primary" href="${pageContext.request.contextPath}/mes-prets">Mes prêts</a>
+                    <a class="btn" href="${pageContext.request.contextPath}/deconnexion">Déconnexion</a>
+                </c:when>
+                <c:otherwise>
+                    <a class="btn btn-primary" href="${pageContext.request.contextPath}/connexion">Connexion</a>
+                </c:otherwise>
+            </c:choose>
+        </div>
+    </div>
 
     <div class="card">
         <form class="search" method="get" action="${pageContext.request.contextPath}/dvd">
@@ -59,6 +78,7 @@
                             <th>Réalisateur</th>
                             <th>Année</th>
                             <th>Statut</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -75,6 +95,22 @@
                                         </c:when>
                                         <c:otherwise>
                                             <span class="badge indispo">Déjà prêté</span>
+                                        </c:otherwise>
+                                    </c:choose>
+                                </td>
+                                <td>
+                                    <c:choose>
+                                        <c:when test="${dvd.disponible and not empty sessionScope.abonne}">
+                                            <form method="post" action="${pageContext.request.contextPath}/pret">
+                                                <input type="hidden" name="dvdId" value="${dvd.id}"/>
+                                                <button class="btn-borrow" type="submit">Emprunter</button>
+                                            </form>
+                                        </c:when>
+                                        <c:when test="${dvd.disponible}">
+                                            <a class="btn" href="${pageContext.request.contextPath}/connexion">Se connecter</a>
+                                        </c:when>
+                                        <c:otherwise>
+                                            <span>Indisponible</span>
                                         </c:otherwise>
                                     </c:choose>
                                 </td>
